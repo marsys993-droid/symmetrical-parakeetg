@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>VR Maze Escape</title>
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/donmccurdy/aframe-extras@v6.1.1/dist/aframe-extras.min.js"></script>
+  </head>
+  <body>
+
+    <a-scene xr-mode-ui="enabled: true">
+      
+      <a-sky color="#111"></a-sky>
+      <a-ambient-light type="ambient" color="#333"></a-ambient-light>
+      
+      <a-entity id="player" position="0 0 0" movement-controls="speed: 0.15">
+        <a-entity camera look-controls position="0 1.6 0">
+          <a-cursor color="yellow" hexcolor="#FFF"></a-cursor>
+        </a-entity>
+      </a-entity>
+
+      <a-plane position="0 0 0" rotation="-90 0 0" width="50" height="50" color="#222"></a-plane>
+
+      <a-box position="-2 1.5 -5" width="1" height="3" depth="10" color="#444"></a-box>
+      <a-box position="3 1.5 -3" width="6" height="3" depth="1" color="#444"></a-box>
+      <a-box position="6 1.5 -8" width="1" height="3" depth="8" color="#444"></a-box>
+
+      <a-sphere class="key" position="0 1 -4" radius="0.2" color="gold" animation="property: rotation; to: 0 360 0; loop: true; dur: 2000"></a-sphere>
+      <a-sphere class="key" position="4 1 -6" radius="0.2" color="gold"></a-sphere>
+      <a-sphere class="key" position="-1 1 -9" radius="0.2" color="gold"></a-sphere>
+
+      <a-box id="exit-door" position="2 1.5 -12" width="3" height="3" depth="0.2" color="red"></a-box>
+
+    </a-scene>
+
+    <script>
+      // Простая логика сбора ключей для браузера
+      let keysCollected = 0;
+      const keys = document.querySelectorAll('.key');
+      const door = document.querySelector('#exit-door');
+      const player = document.querySelector('#player');
+
+      // Логика проверки расстояния между игроком и ключами (вместо коллайдеров Unity)
+      setInterval(() => {
+        let playerPos = player.getAttribute('position');
+        
+        keys.forEach(key => {
+          if (key.getAttribute('visible') !== false) {
+            let keyPos = key.getAttribute('position');
+            // Считаем дистанцию
+            let dist = Math.sqrt(
+              Math.pow(playerPos.x - keyPos.x, 2) +
+              Math.pow(playerPos.z - keyPos.z, 2)
+            );
+
+            // Если игрок подошел близко (меньше 1.5 метров)
+            if (dist < 1.5) {
+              key.setAttribute('visible', 'false'); // Прячем ключ
+              key.setAttribute('position', '0 -10 0'); // Убираем далеко
+              keysCollected++;
+              alert("Ключ собран! Всего: " + keysCollected);
+
+              if (keysCollected >= 3) {
+                door.setAttribute('visible', 'false'); // Открываем дверь
+                alert("Выход открыт!");
+              }
+            }
+          }
+        });
+      }, 200);
+    </script>
+  </body>
+</html>
